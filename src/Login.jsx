@@ -5,6 +5,7 @@ const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 const Login = ({ onLoginSuccess }) => {
   const [isSignUp, setIsSignUp] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [signinEmail, setSigninEmail] = useState("");
   const [signinPass, setSigninPass] = useState("");
   const [signupName, setSignupName] = useState("");
@@ -13,27 +14,41 @@ const Login = ({ onLoginSuccess }) => {
 
   const handleSignIn = (e) => {
     e.preventDefault();
-    axios.post(`${API_URL}/login`, { email: signinEmail, pass: signinPass })
+    setLoading(true);
+    axios.post(`${API_URL}/login`, { email: signinEmail, pass: signinPass }, { timeout: 30000 })
       .then((res) => {
+        setLoading(false);
         if (res.data.success) {
           alert("Login Successful!");
           onLoginSuccess(res.data.user);
         } else {
           alert(res.data.message);
         }
+      })
+      .catch((err) => {
+        setLoading(false);
+        alert("Login failed. Please try again later. (Server may be starting up)");
+        console.log(err);
       });
   };
 
   const handleSignUp = (e) => {
     e.preventDefault();
-    axios.post(`${API_URL}/signup`, { name: signupName, email: signupEmail, pass: signupPass })
+    setLoading(true);
+    axios.post(`${API_URL}/signup`, { name: signupName, email: signupEmail, pass: signupPass }, { timeout: 30000 })
       .then((res) => {
+        setLoading(false);
         if (res.data.success) {
           alert(res.data.message);
           setIsSignUp(false);
         } else {
           alert(res.data.message);
         }
+      })
+      .catch((err) => {
+        setLoading(false);
+        alert("Signup failed. Please try again later. (Server may be starting up)");
+        console.log(err);
       });
   };
 
@@ -60,8 +75,8 @@ const Login = ({ onLoginSuccess }) => {
               className="w-full bg-slate-100 px-4 py-3 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#008080]" 
               required
             />
-            <button type="submit" className="w-full bg-[#008080] text-white font-semibold py-3 rounded-lg uppercase text-xs tracking-wider hover:bg-[#006666] transition mt-2">
-              Sign In
+            <button type="submit" disabled={loading} className={`w-full ${loading ? 'bg-slate-400' : 'bg-[#008080]'} text-white font-semibold py-3 rounded-lg uppercase text-xs tracking-wider hover:bg-[#006666] transition mt-2`}>
+              {loading ? "Signing in..." : "Sign In"}
             </button>
           </form>
           <p className="text-xs text-slate-500 mt-4 text-center">
@@ -96,8 +111,8 @@ const Login = ({ onLoginSuccess }) => {
               className="w-full bg-slate-100 px-4 py-3 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#008080]" 
               required
             />
-            <button type="submit" className="w-full bg-[#008080] text-white font-semibold py-3 rounded-lg uppercase text-xs tracking-wider hover:bg-[#006666] transition mt-1">
-              Sign Up
+            <button type="submit" disabled={loading} className={`w-full ${loading ? 'bg-slate-400' : 'bg-[#008080]'} text-white font-semibold py-3 rounded-lg uppercase text-xs tracking-wider hover:bg-[#006666] transition mt-1`}>
+              {loading ? "Creating account..." : "Sign Up"}
             </button>
           </form>
           <p className="text-xs text-slate-500 mt-3 text-center">
